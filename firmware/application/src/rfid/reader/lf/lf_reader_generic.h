@@ -21,3 +21,8 @@
 #define LF_SNIFF_MAX_SAMPLES  4000
 
 bool raw_read_to_buffer(uint8_t *data, size_t maxlen, uint32_t timeout_ms, size_t *outlen);
+
+#define LF_RAW_MODE_134KHZ 0x01
+#define LF_RAW_MODE_EDGES  0x02
+#define LF_RAW_MODE_DECIM4 0x04
+bool raw_read_to_buffer_ex(uint8_t *data, size_t maxlen, uint32_t timeout_ms, size_t *outlen, uint8_t mode);

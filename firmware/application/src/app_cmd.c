@@ -17,6 +17,9 @@
 #include "netdata.h"
 #if defined(PROJECT_CHAMELEON_ULTRA)
 #include "bsp_wdt.h"
+#include "rgb_marquee.h"
+#include "hw_connect.h"
+#include "nrf_gpio.h"
 #include "lf_reader_generic.h"
 #include "lf_em4x05_data.h"
 #include "protocols/fdxb.h"
@@ -1127,6 +1130,24 @@ static data_frame_tx_t *cmd_processor_jablotron_write_to_t55xx(uint16_t cmd, uin
     return data_frame_make(cmd, status, 0, NULL);
 }
 
+// Debug: light the first data[0] slot LEDs in colour data[1] (feedback while positioning a tag).
+static data_frame_tx_t *cmd_processor_debug_led(uint16_t cmd, uint16_t status, uint16_t length, uint8_t *data) {
+    if (length < 2) {
+        return data_frame_make(cmd, STATUS_PAR_ERR, 0, NULL);
+    }
+    rgb_marquee_stop();
+    set_slot_light_color((chameleon_rgb_type_t)data[1]);
+    uint32_t *led_pins = hw_get_led_array();
+    for (int i = 0; i < RGB_LIST_NUM; i++) {
+        if (i < data[0]) {
+            nrf_gpio_pin_set(led_pins[i]);
+        } else {
+            nrf_gpio_pin_clear(led_pins[i]);
+        }
+    }
+    return data_frame_make(cmd, STATUS_SUCCESS, 0, NULL);
+}
+
 static data_frame_tx_t *cmd_processor_fdxb_scan(uint16_t cmd, uint16_t status, uint16_t length, uint8_t *data) {
     uint8_t card_buffer[FDXB_DATA_SIZE] = {0x00};
     status = scan_fdxb(card_buffer);
@@ -1190,7 +1211,15 @@ static data_frame_tx_t *cmd_processor_generic_read(uint16_t cmd, uint16_t status
     }
 
     size_t outlen = 0;
-    if (!raw_read_to_buffer(outdata, GENERIC_READ_LEN, GENERIC_READ_TIMEOUT_MS, &outlen)) {
+    if (length >= 1) {
+        // Debug capture: mode byte, see lf_reader_generic.h. Up to 4000 bytes.
+        free(outdata);
+        outdata = malloc(LF_SNIFF_MAX_SAMPLES);
+        if (outdata == NULL) {
+            return data_frame_make(cmd, STATUS_MEM_ERR, 0, NULL);
+        }
+        raw_read_to_buffer_ex(outdata, LF_SNIFF_MAX_SAMPLES, 2000, &outlen, data[0]);
+    } else if (!raw_read_to_buffer(outdata, GENERIC_READ_LEN, GENERIC_READ_TIMEOUT_MS, &outlen)) {
         free(outdata);
         return data_frame_make(cmd, STATUS_CMD_ERR, 0, NULL);
     };
@@ -3415,6 +3444,7 @@ static cmd_data_map_t m_data_cmd_map[] = {
     {    DATA_CMD_PARADOX_SCAN,                  before_reader_run,           cmd_processor_paradox_scan,                  NULL                   },
     {    DATA_CMD_PARADOX_WRITE_TO_T55XX,        before_reader_run,           cmd_processor_paradox_write_to_t55xx,         NULL                   },
     {    DATA_CMD_PYRAMID_SCAN,                 before_reader_run,           cmd_processor_pyramid_scan,                  NULL                   },
+    {    DATA_CMD_DEBUG_LED,                    NULL,                        cmd_processor_debug_led,                     NULL                   },
     {    DATA_CMD_FDXB_SCAN,                    before_reader_run,           cmd_processor_fdxb_scan,                     NULL                   },
     {    DATA_CMD_FDXB_WRITE_TO_T55XX,          before_reader_run,           cmd_processor_fdxb_write_to_t55xx,           NULL                   },
     {    DATA_CMD_IDTECK_WRITE_TO_T55XX,        before_reader_run,           cmd_processor_idteck_write_to_t55xx,         NULL                   },
