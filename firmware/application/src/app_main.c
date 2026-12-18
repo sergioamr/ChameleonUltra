@@ -45,6 +45,7 @@ NRF_LOG_MODULE_REGISTER();
 
 #if defined(PROJECT_CHAMELEON_ULTRA)
 #include "rc522.h"
+#include "lf_reader_data.h"
 #endif
 
 // Defining soft timers
@@ -968,6 +969,48 @@ static void btn_fn_copy_ic_uid(void) {
 
 #endif
 
+#if defined(PROJECT_CHAMELEON_ULTRA)
+#define BTN_FDXB_SCAN_MS 5000
+
+/**@brief Scan for an FDX-B tag; fdxb_read blinks green when it decodes one, red here when it does not.
+ */
+static void btn_fn_scan_fdxb(void) {
+    bool is_in_reader_mode = get_device_mode() == DEVICE_MODE_READER;
+    if (!is_in_reader_mode) {
+        reader_mode_enter();
+        bsp_delay_ms(8);
+    }
+
+    rgb_marquee_stop();
+    set_slot_light_color(RGB_BLUE);
+    uint32_t *led_pins = hw_get_led_array();
+    for (int i = 0; i < RGB_LIST_NUM; i++) {
+        nrf_gpio_pin_set(led_pins[i]);
+    }
+
+    uint8_t data[13];
+    if (!fdxb_read(data, BTN_FDXB_SCAN_MS)) {
+        NRF_LOG_INFO("Button FDX-B scan: no tag");
+        set_slot_light_color(RGB_RED);
+        for (int n = 0; n < 2; n++) {
+            for (int i = 0; i < RGB_LIST_NUM; i++) {
+                nrf_gpio_pin_set(led_pins[i]);
+            }
+            bsp_delay_ms(150);
+            for (int i = 0; i < RGB_LIST_NUM; i++) {
+                nrf_gpio_pin_clear(led_pins[i]);
+            }
+            bsp_delay_ms(150);
+        }
+    }
+    light_up_by_slot();
+
+    if (!is_in_reader_mode) {
+        tag_mode_enter();
+    }
+}
+#endif
+
 /**@brief Execute the corresponding logic based on the functional settings of the buttons.
  */
 static void run_button_function_by_settings(settings_button_function_t sbf) {
@@ -1035,6 +1078,12 @@ static void run_button_function_by_settings(settings_button_function_t sbf) {
                 sleep_timer_start(SLEEP_DELAY_MS_BUTTON_CLICK);
                 NRF_LOG_INFO("Sleep timer restarted");
             }
+            break;
+#endif
+
+#if defined(PROJECT_CHAMELEON_ULTRA)
+        case SettingsButtonScanFdxb:
+            btn_fn_scan_fdxb();
             break;
 #endif
 

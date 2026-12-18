@@ -35,6 +35,8 @@ typedef enum {
     SettingsButtonShowBattery = 4U,
     // Toggle NFC field generator on/off (Ultra only, must be in reader mode)
     SettingsButtonNfcFieldGenerator = 5U,
+    // Scan for an FDX-B (ISO 11784/11785 animal) tag for a few seconds, blink green on a read (Ultra only)
+    SettingsButtonScanFdxb = 6U,
 } settings_button_function_t;
 
 typedef struct ALIGN_U32 {

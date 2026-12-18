@@ -625,6 +625,7 @@ class ButtonPressFunction(enum.IntEnum):
     CLONE = 3
     BATTERY = 4
     FIELDGEN = 5
+    FDXBSCAN = 6
 
     def __str__(self):
         if self == ButtonPressFunction.NONE:
@@ -639,6 +640,8 @@ class ButtonPressFunction(enum.IntEnum):
             return "Show Battery Level"
         elif self == ButtonPressFunction.FIELDGEN:
             return "Toggle NFC Field Generator"
+        elif self == ButtonPressFunction.FDXBSCAN:
+            return "Scan for an FDX-B animal tag"
         return "None"
 
 
