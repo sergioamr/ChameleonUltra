@@ -29,7 +29,7 @@ def diphase_levels(frame):
 
 
 def envelope(levels, frames, noise, jitter, rng):
-    samples, prev = [], 0
+    samples = []
     for _ in range(frames):
         for lv in levels:
             n = 16 + (rng.choice((-1, 0, 0, 1)) if jitter else 0)
@@ -39,7 +39,6 @@ def envelope(levels, frames, noise, jitter, rng):
                 else:
                     v = 150 + 105 * (0.6 ** k)  # decay after the high level
                 samples.append(v + rng.uniform(-noise, noise))
-            prev = lv
     clip = [max(0, min(255, int(v))) for v in samples]
     return bytes(min(clip[i:i + 4]) for i in range(0, len(clip) - 3, 4))
 
@@ -58,7 +57,8 @@ def main():
         data = bytes(max(0, min(255, int(190 + rng.gauss(0, 15)))) for _ in range(a.frames * 1024))
     else:
         data = envelope(diphase_levels(bytes.fromhex(a.frame)), a.frames, a.noise, a.jitter, rng)
-    open(a.out, 'wb').write(data)
+    with open(a.out, "wb") as f:
+        f.write(data)
 
 
 if __name__ == '__main__':

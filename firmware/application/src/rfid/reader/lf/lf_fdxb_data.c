@@ -126,8 +126,8 @@ bool fdxb_read(uint8_t *data, uint32_t timeout_ms) {
         while (!ok && cb_pop_front(&cb, &val)) {
             for (size_t k = 0; k < FDXB_DECODERS && !ok; k++) {
                 uint8_t interval = k < FDXB_DIPS
-                                       ? dipdetect_feed(&dips[k], (uint8_t)val)
-                                       : jumpdetect_feed(&jumps[k - FDXB_DIPS], (uint8_t)val);
+                                   ? dipdetect_feed(&dips[k], (uint8_t)val)
+                                   : jumpdetect_feed(&jumps[k - FDXB_DIPS], (uint8_t)val);
                 if (interval && fdxb.decoder.feed(codec[k], interval)) {
                     memcpy(data, fdxb.get_data(codec[k]), fdxb.data_size);
                     ok = true;

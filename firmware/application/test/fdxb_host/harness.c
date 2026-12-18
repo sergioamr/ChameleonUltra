@@ -16,10 +16,12 @@ int main(int argc, char **argv) {
         uint8_t buf[8192];
         size_t n = fread(buf, 1, sizeof buf, fp);
         fclose(fp);
-        dipdetect det[NDIP]; jumpdetect jd[sizeof(JMP)];
+        dipdetect det[NDIP];
+        jumpdetect jd[sizeof(JMP)];
         void *codec[NDET];
         for (size_t k = 0; k < NDET; k++) {
-            if (k < NDIP) dipdetect_init(&det[k], PROM[k], 4); else jumpdetect_init(&jd[k - NDIP], JMP[k - NDIP], 4);
+            if (k < NDIP) dipdetect_init(&det[k], PROM[k], 4);
+            else jumpdetect_init(&jd[k - NDIP], JMP[k - NDIP], 4);
             codec[k] = fdxb.alloc();
             fdxb.decoder.start(codec[k], 0);
         }
