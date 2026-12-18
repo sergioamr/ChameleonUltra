@@ -46,6 +46,7 @@ SRC_FILES += \
   $(PROJ_DIR)/rfid/nfctag/lf/protocols/viking.c \
   $(PROJ_DIR)/rfid/nfctag/lf/protocols/jablotron.c \
   $(PROJ_DIR)/rfid/nfctag/lf/utils/diphase.c \
+  $(PROJ_DIR)/rfid/nfctag/lf/utils/dipdetect.c \
   $(PROJ_DIR)/rfid/nfctag/lf/protocols/wiegand.c \
   $(PROJ_DIR)/rfid/nfctag/lf/protocols/idteck.c \
   $(PROJ_DIR)/rfid/nfctag/lf/protocols/pyramid.c \
